@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-krnl snake ─ snake untuk terminal, bertema Nord ala Arch Linux.
+krnl snake ─ a terminal-based snake game with an Arch Linux-inspired Nord theme.
 
-Jalankan :  python3 krnl_snake.py
-Syarat   :  Python 3.8+, terminal UTF-8 (disarankan 256 warna / truecolor, min 50x16)
+Run :  python3 krnl_snake.py
+Requirements   :  Python 3.8+, terminal UTF-8 (recommended 256 colors / truecolor, min 50x16)
 
-Fitur    :  11 mode · bot 3 level · 2 pemain · power-up · 4 tema · kustomisasi
-            gaya ular/makanan/grid/border · papan skor · pengaturan tersimpan
+Features    :  11 modes · 3 bot difficulty levels · 2 players · power-ups · 4 themes · customization
+            snake/food/grid/border styles · leaderboard · saved settings
 
-Simpan   :  ~/.config/krnl-snake/config.json
+Save   :  ~/.config/krnl-snake/config.json
             ~/.local/share/krnl-snake/scores.json
 """
 import curses
@@ -27,7 +27,7 @@ APP_NAME = "krnl snake"
 VERSION = "1.0.0"
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Palet Nord
+#  Nord palette
 # ═════════════════════════════════════════════════════════════════════════════
 N0, N1, N2, N3 = "2E3440", "3B4252", "434C5E", "4C566A"
 N4, N5, N6 = "D8DEE9", "E5E9F0", "ECEFF4"
@@ -60,33 +60,33 @@ SNAKE_BASE = {"cyan": N8, "teal": N7, "blue": N9, "green": N14,
 OTHER_COLORS = ["orange", "purple", "yellow", "red", "green", "cyan", "teal", "blue"]
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Opsi & pengaturan
+#  Options & settings
 # ═════════════════════════════════════════════════════════════════════════════
-ONOFF = [("on", "Nyala"), ("off", "Mati")]
+ONOFF = [("on", "On"), ("off", "Off")]
 
 CHOICES = {
-    "speed": [("slow", "Lambat"), ("normal", "Normal"), ("fast", "Cepat"), ("insane", "Gila")],
-    "accel": [("off", "Mati"), ("soft", "Pelan"), ("normal", "Normal"), ("hard", "Cepat")],
-    "board": [("auto", "Otomatis"), ("small", "Kecil"), ("medium", "Sedang"), ("large", "Besar")],
+    "speed": [("slow", "Slow"), ("normal", "Normal"), ("fast", "Fast"), ("insane", "Insane")],
+    "accel": [("off", "Off"), ("soft", "Pelan"), ("normal", "Normal"), ("hard", "Fast")],
+    "board": [("auto", "Otodeads"), ("small", "Small"), ("medium", "Medium"), ("large", "Large")],
     "foods": [("1", "1"), ("2", "2"), ("3", "3"), ("5", "5")],
     "powerups": ONOFF,
-    "bot": [("easy", "Mudah"), ("normal", "Normal"), ("hard", "Sulit")],
+    "bot": [("easy", "Easy"), ("normal", "Normal"), ("hard", "Hard")],
     "countdown": ONOFF,
     "theme": [(k, v["label"]) for k, v in THEMES.items()],
-    "color": [("cyan", "Cyan"), ("teal", "Teal"), ("blue", "Biru"), ("green", "Hijau"),
-              ("purple", "Ungu"), ("orange", "Oranye"), ("yellow", "Kuning"),
-              ("red", "Merah"), ("frost", "Frost"), ("aurora", "Aurora")],
-    "body": [("solid", "Solid"), ("stripe", "Belang"), ("soft", "Lembut"), ("beads", "Manik")],
+    "color": [("cyan", "Cyan"), ("teal", "Teal"), ("blue", "Blue"), ("green", "Green"),
+              ("purple", "Purple"), ("orange", "Oranye"), ("yellow", "Yellow"),
+              ("red", "Red"), ("frost", "Frost"), ("aurora", "Aurora")],
+    "body": [("solid", "Solid"), ("stripe", "Striped"), ("soft", "Soft"), ("beads", "Beads")],
     "fade": ONOFF,
-    "food": [("dot", "● Bulat"), ("diamond", "◆ Berlian"), ("crystal", "❖ Kristal"),
-             ("heart", "♥ Hati"), ("square", "■ Kotak"), ("ring", "◉ Cincin")],
-    "grid": [("dots", "Titik"), ("cross", "Silang"), ("checker", "Catur"), ("none", "Polos")],
-    "border": [("round", "Membulat"), ("square", "Kotak"), ("double", "Ganda"),
-               ("heavy", "Tebal"), ("ascii", "ASCII")],
+    "food": [("dot", "● Dot"), ("diamond", "◆ Diamond"), ("crystal", "❖ Crystal"),
+             ("heart", "♥ Heart"), ("square", "■ Square"), ("ring", "◉ Ring")],
+    "grid": [("dots", "Dots"), ("cross", "Cross"), ("checker", "Checkerboard"), ("none", "Plain")],
+    "border": [("round", "Rounded"), ("square", "Kotak"), ("double", "Double"),
+               ("heavy", "Heavy"), ("ascii", "ASCII")],
     "sidebar": ONOFF,
     "anim": ONOFF,
-    "precise": [("auto", "Otomatis"), ("off", "Mati")],
-    "bell": [("off", "Mati"), ("on", "Nyala")],
+    "precise": [("auto", "Otodeads"), ("off", "Off")],
+    "bell": [("off", "Off"), ("on", "On")],
 }
 
 DEFAULTS = {
@@ -100,32 +100,32 @@ DEFAULTS = {
 
 SETTINGS_UI = [
     ("sec", "PROFIL"),
-    ("text", "name", "Nama pemain"),
+    ("text", "name", "Player name"),
     ("sec", "GAMEPLAY"),
-    ("choice", "speed", "Kecepatan awal"),
-    ("choice", "accel", "Percepatan"),
-    ("choice", "board", "Ukuran papan"),
-    ("choice", "foods", "Jumlah makanan"),
+    ("choice", "speed", "Starting speed"),
+    ("choice", "accel", "Acceleration"),
+    ("choice", "board", "Board size"),
+    ("choice", "foods", "Food count"),
     ("choice", "powerups", "Power-up"),
-    ("choice", "bot", "Level bot"),
+    ("choice", "bot", "Bot difficulty"),
     ("choice", "countdown", "Hitung mundur"),
-    ("sec", "TAMPILAN"),
+    ("sec", "DISPLAY"),
     ("choice", "theme", "Tema"),
-    ("choice", "color", "Warna ular"),
-    ("choice", "body", "Gaya ular"),
+    ("choice", "color", "Snake color"),
+    ("choice", "body", "Snake style"),
     ("choice", "fade", "Gradien ekor"),
-    ("choice", "food", "Gaya makanan"),
+    ("choice", "food", "Food style"),
     ("choice", "grid", "Gaya grid"),
     ("choice", "border", "Gaya border"),
     ("choice", "sidebar", "Sidebar info"),
     ("choice", "anim", "Animasi menu"),
-    ("choice", "precise", "Warna presisi"),
-    ("sec", "SUARA"),
+    ("choice", "precise", "Precise colors"),
+    ("sec", "SOUND"),
     ("choice", "bell", "Bunyi bel"),
     ("sec", "DATA"),
-    ("action", "reset_scores", "Reset papan skor"),
-    ("action", "reset_cfg", "Reset pengaturan"),
-    ("action", "back", "Kembali"),
+    ("action", "reset_scores", "Reset leaderboard"),
+    ("action", "reset_cfg", "Reset settings"),
+    ("action", "back", "Back"),
 ]
 
 SPEEDS = {"slow": 150, "normal": 115, "fast": 85, "insane": 58}
@@ -150,7 +150,7 @@ DASHED = {"round": ("╌", "╎"), "square": ("╌", "╎"), "double": ("╌", "
           "heavy": ("╍", "╏"), "ascii": ("~", ":")}
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Utilitas
+#  Utilities
 # ═════════════════════════════════════════════════════════════════════════════
 UP, DOWN, LEFT, RIGHT = (0, -1), (0, 1), (-1, 0), (1, 0)
 DIRS = (UP, RIGHT, DOWN, LEFT)
@@ -267,7 +267,7 @@ def scores_path():
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Mode permainan
+#  Game modes
 # ═════════════════════════════════════════════════════════════════════════════
 class Mode:
     def __init__(self, key, name, desc, players, wrap=False, obstacles=0.0, timer=0,
@@ -293,35 +293,35 @@ class Mode:
 
 
 MODES = [
-    Mode("classic", "Klasik",
-         "Dinding mematikan. Makan, tumbuh, jangan menabrak apa pun. Murni dan tanpa basa-basi.",
-         ("p1",), players_label="1 pemain"),
+    Mode("classic", "Classic",
+         "Deadly walls. Eat, grow, and avoid crashing into anything. Pure and simple.",
+         ("p1",), players_label="1 player"),
     Mode("portal", "Portal",
-         "Dinding tembus ke sisi seberang. Badan sendiri tetap mematikan, jadi jangan sombong.",
-         ("p1",), wrap=True, players_label="1 pemain"),
-    Mode("maze", "Labirin",
-         "Rintangan acak memenuhi papan dan bertambah tiap level. Jalurnya selalu bisa dilewati.",
-         ("p1",), obstacles=0.045, grow_obs=True, players_label="1 pemain"),
+         "Walls wrap around to the opposite side. Your own body is still deadly, so don't get cocky.",
+         ("p1",), wrap=True, players_label="1 player"),
+    Mode("maze", "Maze",
+         "Random obstacles fill the board and increase with each level. There is always a passable route.",
+         ("p1",), obstacles=0.045, grow_obs=True, players_label="1 player"),
     Mode("time", "Time Attack",
-         "Kumpulkan skor sebanyak mungkin dalam 90 detik. Waktu habis, game selesai.",
-         ("p1",), timer=90, players_label="1 pemain"),
-    Mode("poison", "Racun",
-         "Makanan beracun menyamar di papan: skor -10 dan ekor memendek. Pilih dengan hati-hati.",
-         ("p1",), poison=True, players_label="1 pemain"),
+         "Score as many points as possible in 90 seconds. The game ends when time runs out.",
+         ("p1",), timer=90, players_label="1 player"),
+    Mode("poison", "Poison",
+         "Poisoned food is disguised on the board: score -10 and your tail shrinks. Choose carefully.",
+         ("p1",), poison=True, players_label="1 player"),
     Mode("zen", "Zen",
-         "Tanpa dinding, tanpa mati, tanpa tekanan. Santai saja ditemani Nord.",
-         ("p1",), wrap=True, lethal=False, scored=False, accel=False, players_label="1 pemain"),
-    Mode("vs_bot", "Lawan Bot",
-         "Adu cerdik lawan bot. Yang bertahan terakhir menang. Level bot diatur di pengaturan.",
-         ("p1", "bot"), players_label="kamu + 1 bot"),
-    Mode("arena", "Arena Bot",
-         "Kamu melawan 3 bot di arena tanpa dinding. Hanya satu yang selamat.",
-         ("p1", "bot", "bot", "bot"), wrap=True, players_label="kamu + 3 bot"),
-    Mode("duel", "Duel 2 Pemain",
-         "Dua pemain satu keyboard. P1 pakai panah, P2 pakai W A S D. Terakhir hidup menang.",
-         ("p1", "p2"), players_label="2 pemain"),
-    Mode("bot_watch", "Tonton Bot",
-         "Duduk santai dan lihat bot bermain. Atur kecepatan tontonan dengan + dan -.",
+         "No walls, no deaths, no pressure. Just relax with Nord.",
+         ("p1",), wrap=True, lethal=False, scored=False, accel=False, players_label="1 player"),
+    Mode("vs_bot", "Vs. Bot",
+         "Outsmart the bot. The last one standing wins. Bot difficulty can be changed in Settings.",
+         ("p1", "bot"), players_label="you + 1 bot"),
+    Mode("arena", "Bot Arena",
+         "You face 3 bots in a wall-free arena. Only one survives.",
+         ("p1", "bot", "bot", "bot"), wrap=True, players_label="you + 3 bots"),
+    Mode("duel", "2-Player Duel",
+         "Two players, one keyboard. P1 uses the arrow keys; P2 uses W A S D. The last one alive wins.",
+         ("p1", "p2"), players_label="2 players"),
+    Mode("bot_watch", "Watch Bots",
+         "Sit back and watch the bots play. Adjust playback speed with + and -.",
          ("bot",), scored=False, players_label="1 bot"),
     Mode("bot_duel", "Bot vs Bot",
          "Dua bot saling serang. Boleh taruhan, tapi tidak ada hadiahnya.",
@@ -331,7 +331,7 @@ MODE_MAP = {m.key: m for m in MODES}
 DEMO_MODE = Mode("demo", "Demo", "", ("bot",), scored=False, accel=False, powerups=False)
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Config & skor
+#  Config & scores
 # ═════════════════════════════════════════════════════════════════════════════
 class Config:
     def __init__(self):
@@ -440,7 +440,7 @@ class Scores:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Logika game (tanpa curses, bisa diuji headless)
+#  Game logic (independent of curses and testable headlessly)
 # ═════════════════════════════════════════════════════════════════════════════
 GROW_KINDS = ("food", "bonus")
 POWER_KINDS = ("slow", "x2", "shrink", "ghost")
@@ -448,8 +448,8 @@ GOOD_KINDS = GROW_KINDS + POWER_KINDS
 ITEM_WEIGHT = {"food": 1.0, "bonus": 1.7, "slow": 1.1, "x2": 1.2, "shrink": 1.0, "ghost": 1.0}
 BONUS_TTL, POWER_TTL, POISON_TTL = 55, 70, 110
 BOT_NAMES = ["arch-bot", "nord-bot", "krnl-bot"]
-CAUSE_TEXT = {"wall": "menabrak dinding", "self": "menggigit badan sendiri",
-              "obstacle": "menabrak rintangan", "snake": "menabrak ular lain",
+CAUSE_TEXT = {"wall": "hit a wall", "self": "bit itself",
+              "obstacle": "hit an obstacle", "snake": "hit another snake",
               "head": "tabrakan kepala"}
 
 
@@ -539,7 +539,7 @@ class Game:
             if ctrl == "p1":
                 name = self.opts["name"]
             elif ctrl == "p2":
-                name = "Pemain 2"
+                name = "Player 2"
             else:
                 name = BOT_NAMES[bots % len(BOT_NAMES)]
                 bots += 1
@@ -677,7 +677,7 @@ class Game:
         if len(s.queue) < 3:
             s.queue.append(d)
 
-    # ── langkah ──────────────────────────────────────────────────────────────
+    # ── step ──────────────────────────────────────────────────────────────
     def step(self):
         if self.over:
             return
@@ -1059,7 +1059,7 @@ def bot_choose(g, s):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Font piksel (logo & hitung mundur)
+#  Pixel font (logo & countdown)
 # ═════════════════════════════════════════════════════════════════════════════
 FONT = {
     "K": ["#   #", "#  # ", "###  ", "#  # ", "#   #"],
@@ -1087,7 +1087,7 @@ def big_text(text):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Manajer warna
+#  Color manager
 # ═════════════════════════════════════════════════════════════════════════════
 class Colors:
     def __init__(self):
@@ -1196,7 +1196,7 @@ def nav(k):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  App & helper gambar
+#  App & drawing helpers
 # ═════════════════════════════════════════════════════════════════════════════
 class Popup:
     __slots__ = ("cx", "cy", "text", "color", "age", "ttl")
@@ -1236,7 +1236,7 @@ class App:
         self.theme = THEMES[self.cfg["theme"]]
         self.apply_theme()
 
-    # ── tema & warna ─────────────────────────────────────────────────────────
+    # ── theme & colors ─────────────────────────────────────────────────────────
     def apply_theme(self):
         self.theme = THEMES[self.cfg["theme"]]
         self._style_cache = {}
@@ -1294,7 +1294,7 @@ class App:
         self._style_cache[key] = st
         return st
 
-    # ── primitif gambar ──────────────────────────────────────────────────────
+    # ── drawing primitives ──────────────────────────────────────────────────────
     def put(self, y, x, text, attr=0):
         if not text or y < 0 or y >= self.rows or x >= self.cols:
             return
@@ -1331,7 +1331,7 @@ class App:
             self.put(y, x + 2, " " + title + " ", tattr if tattr is not None else battr)
 
     def overlay(self, cx, cy, lines, sel=None, min_w=20):
-        """lines: list of (teks, fg, bold). Baris terpilih ditandai › ‹."""
+        """lines: list of (teks, fg, bold). Baris terselect ditandai › ‹."""
         w = max(min_w, max(len(t) for t, _, _ in lines) + 8)
         h = len(lines) + 2
         x, y = cx - w // 2, cy - h // 2
@@ -1377,10 +1377,10 @@ class App:
             hx += len(k) + 1 + len(lab) + 3
 
     def draw_too_small(self, need_cols, need_rows):
-        self.draw_header("terlalu kecil")
+        self.draw_header("too small")
         a = self.attr("warn", "bg", bold=True)
-        msgs = ["terminal terlalu kecil",
-                "butuh %dx%d, sekarang %dx%d" % (need_cols, need_rows, self.cols, self.rows)]
+        msgs = ["terminal too small",
+                "need %dx%d, sekarang %dx%d" % (need_cols, need_rows, self.cols, self.rows)]
         y = max(1, self.rows // 2 - 1)
         for i, m in enumerate(msgs):
             self.centered(y + i, m, a if i == 0 else self.attr("dim", "bg"))
@@ -1398,7 +1398,7 @@ class App:
                 "powerups": c["powerups"] == "on", "bot": c["bot"],
                 "name": c["name"], "color": c["color"]}
 
-    # ── stack layar ──────────────────────────────────────────────────────────
+    # ── screen stack ──────────────────────────────────────────────────────────
     def push(self, screen):
         self.stack.append(screen)
 
@@ -1458,7 +1458,7 @@ class App:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Render papan
+#  Board renderer
 # ═════════════════════════════════════════════════════════════════════════════
 def item_style(app, it):
     th = app.theme
@@ -1579,7 +1579,7 @@ def make_preview(app):
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Layar: Menu utama
+#  Screen: Main menu
 # ═════════════════════════════════════════════════════════════════════════════
 class Demo:
     def __init__(self, app, w=16, h=10):
@@ -1654,9 +1654,9 @@ class MainMenu(Screen):
 
     def items(self):
         last = MODE_MAP[self.app.cfg["last_mode"]]
-        return [("Mulai Game", "pilih mode"), ("Main Cepat", last.name),
-                ("Tonton Bot", "bot bermain"), ("Papan Skor", ""),
-                ("Pengaturan", ""), ("Bantuan", ""), ("Keluar", "")]
+        return [("Start Game", "select a mode"), ("Quick Play", last.name),
+                ("Watch Bots", "bot berplay"), ("Leaderboard", ""),
+                ("Settings", ""), ("Bantuan", ""), ("Quit", "")]
 
     def activate(self, i):
         app = self.app
@@ -1715,7 +1715,7 @@ class MainMenu(Screen):
         if big:
             ly = 3 if rows < 28 else 4
             draw_logo(app, ly)
-            app.centered(ly + 6, "terminal snake  ·  nord edition", app.attr("dim", "bg"))
+            app.centered(ly + 6, "terminal snake · nord edition", app.attr("dim", "bg"))
             my = ly + 9
         else:
             app.centered(2, "▲ " + APP_NAME, app.attr("accent", "bg", bold=True))
@@ -1743,7 +1743,7 @@ class MainMenu(Screen):
         best = app.scores.best("classic")
         foot = "halo, %s" % app.cfg["name"]
         if best:
-            foot += "  ·  rekor klasik %s" % fmt_num(best)
+            foot += "  ·  classic best %s" % fmt_num(best)
         app.put(my + len(items) + 1, x0 + 2, trunc(foot, mw - 2), app.attr("dim", "bg"))
         if demo:
             dx = x0 + mw + 6
@@ -1751,11 +1751,11 @@ class MainMenu(Screen):
             if dy + self.demo.h + 2 <= rows - 1:
                 draw_board(app, self.demo.g, dx, dy, app.t)
         app.draw_status([(APP_NAME, "accent")], "",
-                        [("↑↓", "pilih"), ("enter", "buka"), ("1-7", "cepat"), ("q", "keluar")])
+                        [("↑↓", "select"), ("enter", "buka"), ("1-7", "fast"), ("q", "quit")])
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Layar: Pilih mode
+#  Screen: Mode selection
 # ═════════════════════════════════════════════════════════════════════════════
 class ModeSelect(Screen):
     frame_ms = 200
@@ -1779,16 +1779,16 @@ class ModeSelect(Screen):
             self.app.pop()
 
     def rules(self, m):
-        out = [("dinding", "tembus" if m.wrap else "mematikan")]
+        out = [("walls", "wrap-around" if m.wrap else "medeadkan")]
         if m.obstacles:
-            out.append(("rintangan", "bertambah tiap level" if m.grow_obs else "ada"))
+            out.append(("obstacles", "increase each level" if m.grow_obs else "ada"))
         if m.timer:
-            out.append(("waktu", "%d detik" % m.timer))
+            out.append(("time", "%d detik" % m.timer))
         if m.poison:
-            out.append(("racun", "ada di papan"))
+            out.append(("poison", "ada di papan"))
         if not m.lethal:
-            out.append(("mati", "tidak bisa"))
-        out.append(("skor", "tersimpan" if m.scored else "tidak dicatat"))
+            out.append(("dead", "unavailable"))
+        out.append(("score", "tersave" if m.scored else "tidak dicatat"))
         return out
 
     def draw(self):
@@ -1797,8 +1797,8 @@ class ModeSelect(Screen):
         if cols < MIN_COLS or rows < MIN_ROWS:
             app.draw_too_small(MIN_COLS, MIN_ROWS)
             return
-        app.draw_header("pilih mode")
-        app.put(2, 3, "PILIH MODE", app.attr("bright", "bg", bold=True))
+        app.draw_header("select a mode")
+        app.put(2, 3, "SELECT MODE", app.attr("bright", "bg", bold=True))
         wide = cols >= 70
         lw = 30 if wide else min(cols - 6, 44)
         x0 = 3 if wide else (cols - lw) // 2
@@ -1832,7 +1832,7 @@ class ModeSelect(Screen):
                 app.put(yy, px + 2, line, app.attr("text", "bg"))
                 yy += 1
             yy += 1
-            app.put(yy, px + 2, "PEMAIN  ", app.attr("dim", "bg"))
+            app.put(yy, px + 2, "PLAYERS  ", app.attr("dim", "bg"))
             app.put(yy, px + 10, m.players_label, app.attr("bright", "bg", bold=True))
             yy += 1
             for k, v in self.rules(m):
@@ -1844,18 +1844,18 @@ class ModeSelect(Screen):
             if m.scored and yy < 3 + ph - 2:
                 yy += 1
                 best = app.scores.best(m.key)
-                app.put(yy, px + 2, "REKOR   ", app.attr("dim", "bg"))
+                app.put(yy, px + 2, "BEST    ", app.attr("dim", "bg"))
                 app.put(yy, px + 10, fmt_num(best) if best else "—",
                         app.attr("good", "bg", bold=True))
         else:
             for i, line in enumerate(textwrap.wrap(m.desc, cols - 6)[:2]):
                 app.put(rows - 4 + i, 3, line, app.attr("dim", "bg"))
         app.draw_status([(APP_NAME, "accent"), ("MODE", "good")], "",
-                        [("↑↓", "pilih"), ("enter", "main"), ("esc", "kembali")])
+                        [("↑↓", "select"), ("enter", "play"), ("esc", "back")])
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Layar: Pengaturan
+#  Screen: Settings
 # ═════════════════════════════════════════════════════════════════════════════
 class SettingsScreen(Screen):
     frame_ms = 100
@@ -1905,12 +1905,12 @@ class SettingsScreen(Screen):
             if k in (ord("y"), ord("Y")):
                 if self.confirm == "scores":
                     app.scores.reset()
-                    self.flash("papan skor direset")
+                    self.flash("leaderboard direset")
                 else:
                     app.cfg.reset()
                     app.apply_theme()
                     self.prev = None
-                    self.flash("pengaturan direset")
+                    self.flash("settings reset")
             self.confirm = None
             return
         if self.editing:
@@ -1956,8 +1956,8 @@ class SettingsScreen(Screen):
         if cols < MIN_COLS or rows < MIN_ROWS:
             app.draw_too_small(MIN_COLS, MIN_ROWS)
             return
-        app.draw_header("pengaturan")
-        app.put(2, 3, "PENGATURAN", app.attr("bright", "bg", bold=True))
+        app.draw_header("settings")
+        app.put(2, 3, "SETTINGS", app.attr("bright", "bg", bold=True))
         pv = cols >= 82 and rows >= 22
         lw = 46 if pv else min(52, cols - 6)
         x0 = 3 if pv else (cols - lw) // 2
@@ -2015,28 +2015,28 @@ class SettingsScreen(Screen):
             app.put(3, px, "PRATINJAU", app.attr("dim", "bg", bold=True))
             draw_board(app, self.prev, px, 4, app.t)
             ly = 4 + self.prev.h + 3
-            legend = [("food", "makanan +10"), ("bonus", "bonus +50"),
-                      ("poison", "racun -10"), ("x2", "skor ganda")]
+            legend = [("food", "food +10"), ("bonus", "bonus +50"),
+                      ("poison", "poison -10"), ("x2", "double score")]
             for i, (kind, label) in enumerate(legend):
                 text, color, chip = item_style(app, Item(kind, (0, 0)))
                 draw_item(app, text, color, chip, "bg", ly + i, px + 1)
                 app.put(ly + i, px + 5, label, app.attr("text", "bg"))
 
         if self.confirm:
-            what = "papan skor" if self.confirm == "scores" else "pengaturan"
+            what = "leaderboard" if self.confirm == "scores" else "settings"
             app.overlay(cols // 2, rows // 2,
                         [("Reset %s?" % what, "warn", True), ("", "text", False),
                          ("y ya     n tidak", "dim", False)], min_w=30)
         if self.msg_ttl > 0 and self.msg:
             app.centered(rows - 3, " %s " % self.msg, app.attr("pill_fg", "good", bold=True))
-        hints = [("←→", "ubah"), ("↑↓", "pilih"), ("esc", "kembali")]
+        hints = [("←→", "change"), ("↑↓", "select"), ("esc", "back")]
         if self.editing:
-            hints = [("enter", "simpan"), ("esc", "batal")]
+            hints = [("enter", "save"), ("esc", "cancel")]
         app.draw_status([(APP_NAME, "accent"), ("SETELAN", "warn")], "", hints)
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Layar: Papan skor & bantuan
+#  Screen: Leaderboard & help
 # ═════════════════════════════════════════════════════════════════════════════
 class ScoresScreen(Screen):
     frame_ms = 200
@@ -2062,31 +2062,31 @@ class ScoresScreen(Screen):
         if cols < MIN_COLS or rows < MIN_ROWS:
             app.draw_too_small(MIN_COLS, MIN_ROWS)
             return
-        app.draw_header("papan skor")
-        app.centered(2, "PAPAN SKOR", app.attr("bright", "bg", bold=True))
+        app.draw_header("leaderboard")
+        app.centered(2, "LEADERBOARD", app.attr("bright", "bg", bold=True))
         m = self.tabs[self.i]
         app.centered(4, "‹  %s  ›" % m.name, app.attr("accent", "bg", bold=True))
         dots = " ".join("●" if i == self.i else "○" for i in range(len(self.tabs)))
         app.centered(5, dots, app.attr("dim", "bg"))
         w = min(56, cols - 6)
         x0 = (cols - w) // 2
-        head = "%-3s %-13s %8s %5s  %-10s" % ("#", "NAMA", "SKOR", "PJG", "TANGGAL")
+        head = "%-3s %-13s %8s %5s  %-10s" % ("#", "NAME", "SCORE", "PJG", "TANGGAL")
         app.put(7, x0, head[:w], app.attr("dim", "bg", bold=True))
         app.put(8, x0, "─" * w, app.attr("border", "bg"))
         top = app.scores.top(m.key)
         if not top:
-            app.centered(10, "belum ada skor — ayo main!", app.attr("dim", "bg"))
+            app.centered(10, "belum ada score — ayo play!", app.attr("dim", "bg"))
         for r, e in enumerate(top[:max(0, rows - 14)]):
             row = "%-3d %-13s %8s %5d  %-10s" % (r + 1, trunc(e["name"], 13),
                                                  fmt_num(e["score"]), e["length"], e["date"])
             fg = ("warn", "text", "orange")[r] if r < 3 else "text"
             app.put(9 + r, x0, row[:w], app.attr(fg, "bg", bold=r < 3))
         st = app.scores.stats
-        foot = "total game %s  ·  makanan %s  ·  waktu main %s" % (
+        foot = "total game %s  ·  makanan %s  ·  time play %s" % (
             fmt_num(st["games"]), fmt_num(st["food"]), fmt_long(st["seconds"]))
         app.centered(rows - 3, trunc(foot, cols - 4), app.attr("dim", "bg"))
-        app.draw_status([(APP_NAME, "accent"), ("SKOR", "warn")], "",
-                        [("←→", "mode"), ("esc", "kembali")])
+        app.draw_status([(APP_NAME, "accent"), ("SCORE", "warn")], "",
+                        [("←→", "mode"), ("esc", "back")])
 
 
 class HelpScreen(Screen):
@@ -2103,23 +2103,23 @@ class HelpScreen(Screen):
         return [
             [("h", "KONTROL")],
             [("k", "↑ ↓ ← →"), ("t", "  "), ("k", "W A S D"), ("t", "  "), ("k", "H J K L"),
-             ("d", "   gerak ular")],
-            [("t", "Duel 2 pemain:  "), ("k", "P1 panah"), ("t", "  ·  "), ("k", "P2 W A S D")],
-            [("k", "P"), ("t", " / "), ("k", "Esc"), ("t", "  jeda & menu     "),
-             ("k", "R"), ("t", "  main lagi")],
-            [("k", "+"), ("t", " / "), ("k", "-"), ("t", "  kecepatan tontonan (Tonton Bot)")],
+             ("d", "   move snake")],
+            [("t", "2-player duel:  "), ("k", "P1 panah"), ("t", "  ·  "), ("k", "P2 W A S D")],
+            [("k", "P"), ("t", " / "), ("k", "Esc"), ("t", "  pause & menu     "),
+             ("k", "R"), ("t", "  play lagi")],
+            [("k", "+"), ("t", " / "), ("k", "-"), ("t", "  kefastan tontonan (Watch Bots)")],
             [("t", "")],
             [("h", "ITEM")],
-            [("food", fglyph + " "), ("t", " makanan  +10, ular memanjang")],
-            [("bonus", "★ "), ("t", " bonus  +50, hilang sendiri")],
-            [("poison", "✕ "), ("t", " racun  -10 skor, ekor memendek")],
-            [("x2", "x2"), ("t", " ganda  "), ("slow", "SL"), ("t", " slow-mo  "),
+            [("food", fglyph + " "), ("t", " food  +10, snake grows")],
+            [("bonus", "★ "), ("t", " bonus  +50, disappears over time")],
+            [("poison", "✕ "), ("t", " poison  -10 score, ekor memendek")],
+            [("x2", "x2"), ("t", " double  "), ("slow", "SL"), ("t", " slow-mo  "),
              ("shrink", "-3"), ("t", " pangkas  "), ("ghost", "GH"), ("t", " hantu")],
             [("t", "")],
             [("h", "TIPS")],
-            [("t", "Level naik tiap 5 makanan, game makin cepat.")],
-            [("t", "Portal: keluar satu sisi, masuk dari sisi seberang.")],
-            [("t", "Level bot dan tampilan bisa diubah di Pengaturan.")],
+            [("t", "Level increases every 5 foods, and the game gets faster.")],
+            [("t", "Portal: exit one side and enter from the opposite side.")],
+            [("t", "Bot difficulty and appearance can be changed in Settings.")],
             [("t", "")],
             [("d", "%s v%s · %s" % (APP_NAME, VERSION,
                                     os.path.dirname(config_path()).replace(home, "~")))],
@@ -2141,7 +2141,7 @@ class HelpScreen(Screen):
             app.draw_too_small(MIN_COLS, MIN_ROWS)
             return
         app.draw_header("bantuan")
-        app.put(2, 3, "BANTUAN", app.attr("bright", "bg", bold=True))
+        app.put(2, 3, "HELP", app.attr("bright", "bg", bold=True))
         lines = self.lines()
         vis = max(3, rows - 6)
         self.scroll = clamp(self.scroll, 0, max(0, len(lines) - vis))
@@ -2169,12 +2169,12 @@ class HelpScreen(Screen):
             app.put(3, cols - 4, "▲", app.attr("dim", "bg"))
         if self.scroll + vis < len(lines):
             app.put(4 + vis, cols - 4, "▼", app.attr("dim", "bg"))
-        app.draw_status([(APP_NAME, "accent"), ("BANTUAN", "good")], "",
-                        [("↑↓", "gulir"), ("esc", "kembali")])
+        app.draw_status([(APP_NAME, "accent"), ("HELP", "good")], "",
+                        [("↑↓", "gulir"), ("esc", "back")])
 
 
 # ═════════════════════════════════════════════════════════════════════════════
-#  Layar: Game
+#  Screen: Game
 # ═════════════════════════════════════════════════════════════════════════════
 COUNT_STEP = 0.55
 
@@ -2393,9 +2393,9 @@ class GameScreen(Screen):
         ph = self.phase
         if ph == "ready":
             app.overlay(cx, cy, [(self.mode.name.upper(), "accent", True), ("", "text", False),
-                                 ("siap?", "bright", True),
-                                 ("tekan tombol arah", "dim", False),
-                                 ("atau enter untuk mulai", "dim", False)], min_w=24)
+                                 ("Ready?", "bright", True),
+                                 ("press an arrow key", "dim", False),
+                                 ("or press Enter to start", "dim", False)], min_w=24)
         elif ph == "count":
             idx = int(self.t_phase / COUNT_STEP)
             label = ("3", "2", "1", "GO")[min(idx, 3)]
@@ -2405,8 +2405,8 @@ class GameScreen(Screen):
                 app.put(cy - 2 + r, ax, line, app.attr("accent" if label != "GO" else "good",
                                                        "board", bold=True))
         elif ph == "pause":
-            items = ["Lanjutkan", "Mulai ulang", "Menu utama"]
-            lines = [("JEDA", "warn", True), ("", "text", False)]
+            items = ["Resume", "Restart", "Main Menu"]
+            lines = [("PAUSED", "warn", True), ("", "text", False)]
             lines += [(t, "text", False) for t in items]
             app.overlay(cx, cy, lines, sel=self.menu_idx + 2, min_w=24)
         elif ph == "over":
@@ -2421,40 +2421,40 @@ class GameScreen(Screen):
         if m.versus:
             w = r.get("winner")
             if w is None:
-                lines.append(("SERI", "warn", True))
+                lines.append(("DRAW", "warn", True))
             else:
                 ws = g.snakes[w]
-                lines.append(("%s MENANG" % trunc(ws.name.upper(), 12), "good", True))
+                lines.append(("%s WINS" % trunc(ws.name.upper(), 12), "good", True))
             lines.append(("", "text", False))
             for s in g.snakes:
                 tag = "%s  %s" % (trunc(s.name, 10), fmt_num(s.score))
                 lines.append((tag, "text", False))
             if self.wins and len(g.snakes) <= 4:
                 tally = "  ".join("%d" % self.wins.get(s.sid, 0) for s in g.snakes)
-                lines.append(("ronde  " + tally, "dim", False))
+                lines.append(("rounds  " + tally, "dim", False))
             return lines
         s = g.snakes[0]
         if kind == "time":
-            lines.append(("WAKTU HABIS", "warn", True))
+            lines.append(("TIME'S UP", "warn", True))
         elif kind == "full":
-            lines.append(("PAPAN PENUH!", "good", True))
+            lines.append(("BOARD FULL!", "good", True))
         else:
             lines.append(("GAME OVER", "bad", True))
             lines.append((CAUSE_TEXT.get(s.cause, ""), "dim", False))
         lines.append(("", "text", False))
-        lines.append(("skor    %s" % fmt_num(s.score), "bright", True))
-        lines.append(("panjang %d" % len(s.body), "text", False))
+        lines.append(("score    %s" % fmt_num(s.score), "bright", True))
+        lines.append(("length  %d" % len(s.body), "text", False))
         rec = self.records.get(s.sid)
         if rec and rec[1]:
-            lines.append(("★ REKOR BARU ★", "warn", True))
+            lines.append(("★ NEW RECORD ★", "warn", True))
         elif m.scored:
-            lines.append(("rekor   %s" % fmt_num(max(self.prev_best, 0)), "dim", False))
+            lines.append(("best    %s" % fmt_num(max(self.prev_best, 0)), "dim", False))
         return lines
 
     def draw_over(self, cx, cy):
         lines = self.result_lines()
         base = len(lines)
-        lines += [("", "text", False), ("Main lagi", "text", False), ("Menu utama", "text", False)]
+        lines += [("", "text", False), ("Play Again", "text", False), ("Main Menu", "text", False)]
         self.app.overlay(cx, cy, lines, sel=base + 1 + self.menu_idx, min_w=26)
 
     def draw_hud(self):
@@ -2464,14 +2464,14 @@ class GameScreen(Screen):
             if g.mode.versus:
                 parts.append("%s %d" % (trunc(s.name, 8), s.score))
             else:
-                parts.append("skor %d" % s.score)
+                parts.append("score %d" % s.score)
         if not g.mode.versus:
             best = max(app.scores.best(self.mode.key), g.snakes[0].score)
-            parts.append("rekor %d" % best)
+            parts.append("best %d" % best)
             parts.append("lv %d" % g.level)
-            parts.append("pjg %d" % len(g.snakes[0].body))
+            parts.append("len %d" % len(g.snakes[0].body))
         if g.time_left is not None:
-            parts.append("waktu " + fmt_time(g.time_left))
+            parts.append("time " + fmt_time(g.time_left))
         text = "  ·  ".join(parts)
         app.centered(1, trunc(text, app.cols - 4), app.attr("text", "bg"))
 
@@ -2511,21 +2511,21 @@ class GameScreen(Screen):
 
         if not g.mode.versus:
             s = g.snakes[0]
-            kv("SKOR", fmt_num(s.score))
+            kv("SCORE", fmt_num(s.score))
             if g.mode.scored:
-                kv("REKOR", fmt_num(max(app.scores.best(self.mode.key), s.score)), "good")
+                kv("BEST", fmt_num(max(app.scores.best(self.mode.key), s.score)), "good")
             kv("LEVEL", str(g.level), "warn")
-            kv("PANJANG", str(len(s.body)))
+            kv("LENGTH", str(len(s.body)))
             if g.time_left is not None:
-                kv("WAKTU", fmt_time(g.time_left + 0.99),
+                kv("TIME", fmt_time(g.time_left + 0.99),
                    "bad" if g.time_left <= 10 else "accent")
             else:
-                kv("DURASI", fmt_time(g.elapsed), "accent")
+                kv("DURATION", fmt_time(g.elapsed), "accent")
             mult = self.mults[self.mult_i] if self.mode.key == "bot_watch" else 1
             ratio = clamp((150 - g.delay_ms() / mult) / (150 - MIN_DELAY), 0, 1)
             bars = max(1, int(round(ratio * 10)))
             if y < end:
-                app.put(y, sx + 2, "KECEPATAN", dim)
+                app.put(y, sx + 2, "SPEED", dim)
                 app.put(y, sx + sw - 12, "▰" * bars + "▱" * (10 - bars), app.attr("accent", "bg"))
                 y += 1
             if s.effects and y + 2 < end:
@@ -2534,7 +2534,7 @@ class GameScreen(Screen):
             top = app.scores.top(self.mode.key)[:3] if g.mode.scored else []
             if top and y + 2 + len(top) + 1 < end:
                 gap()
-                app.put(y, sx + 2, "TOP SKOR", app.attr("dim", "bg", bold=True))
+                app.put(y, sx + 2, "TOP SCORE", app.attr("dim", "bg", bold=True))
                 y += 1
                 for i, e in enumerate(top):
                     sc = fmt_num(e["score"])
@@ -2555,9 +2555,9 @@ class GameScreen(Screen):
                 if w:
                     app.put(y, sx + sw - 6, "×%d" % w, app.attr("warn", "bg", bold=True))
                 y += 1
-                state = fmt_num(s.score) + "  pjg %d" % len(s.body)
+                state = fmt_num(s.score) + "  len %d" % len(s.body)
                 if not s.alive:
-                    state = CAUSE_TEXT.get(s.cause, "mati")
+                    state = CAUSE_TEXT.get(s.cause, "dead")
                 app.put(y, sx + 5, trunc(state, sw - 7), dim)
                 y += 1
                 if s.alive and s.effects:
@@ -2565,7 +2565,7 @@ class GameScreen(Screen):
                 if y < end:
                     y += 1
             if g.time_left is not None:
-                kv("WAKTU", fmt_time(g.time_left))
+                kv("TIME", fmt_time(g.time_left))
             if y + 2 < end and g.mode.has_human:
                 gap()
                 if g.mode.players == ("p1", "p2"):
@@ -2576,7 +2576,7 @@ class GameScreen(Screen):
                     app.put(y, sx + 2, "↑↓←→ / WASD / HJKL", dim)
                     y += 1
         if self.mode.key == "bot_watch" and y < end:
-            kv("TONTON", "x%g" % self.mults[self.mult_i], "accent")
+            kv("WATCH", "x%g" % self.mults[self.mult_i], "accent")
         # legenda item di bagian bawah
         legend = [("food", "+10"), ("bonus", "+50")]
         if g.mode.poison:
@@ -2595,18 +2595,18 @@ class GameScreen(Screen):
         ph = self.phase
         pills = [(APP_NAME, "accent")]
         state = {"ready": ("SIAP", "accent"), "count": ("BERSIAP", "warn"),
-                 "play": ("MAIN", "good"), "pause": ("JEDA", "warn"),
+                 "play": ("PLAY", "good"), "pause": ("PAUSED", "warn"),
                  "dying": ("TAMAT", "bad"), "over": ("TAMAT", "bad")}[ph]
         pills.append(state)
         mid = "lv %d  ·  %dx%d" % (g.level, g.w, g.h)
         if ph == "play":
-            hints = [("↑↓←→", "gerak"), ("p", "jeda")]
+            hints = [("↑↓←→", "gerak"), ("p", "pause")]
             if self.mode.key == "bot_watch":
-                hints.append(("+/-", "kecepatan"))
+                hints.append(("+/-", "kefastan"))
         elif ph == "ready":
-            hints = [("↑↓←→", "mulai"), ("esc", "kembali")]
+            hints = [("↑↓←→", "start"), ("esc", "back")]
         elif ph in ("pause", "over"):
-            hints = [("↑↓", "pilih"), ("enter", "ok"), ("r", "ulang")]
+            hints = [("↑↓", "select"), ("enter", "ok"), ("r", "ulang")]
         else:
             hints = []
         app.draw_status(pills, mid, hints)
@@ -2630,20 +2630,20 @@ def _run(win):
         app.colors.restore()
 
 
-def main(argv=None):
+def play(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if "--version" in argv or "-V" in argv:
         print("%s %s" % (APP_NAME, VERSION))
         return 0
     if "--help" in argv or "-h" in argv:
         print(__doc__.strip())
-        print("\nOpsi    :  --no-remap   jangan ubah palet terminal (warna jadi aproksimasi 256)")
-        print("           --version    tampilkan versi")
+        print("\nOpsi    :  --no-remap   jangan change palet terminal (warna jadi aproksimasi 256)")
+        print("           --version    show version")
         return 0
     if "--no-remap" in argv:
         os.environ["KRNL_NO_REMAP"] = "1"
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
-        print("%s harus dijalankan di terminal interaktif." % APP_NAME, file=sys.stderr)
+        print("%s must be run in an interactive terminal." % APP_NAME, file=sys.stderr)
         return 1
     try:
         locale.setlocale(locale.LC_ALL, "")
@@ -2656,7 +2656,7 @@ def main(argv=None):
                 continue
     enc = (locale.getpreferredencoding(False) or "").lower()
     if "utf" not in enc:
-        print("Terminal harus UTF-8. Coba: LANG=en_US.UTF-8 python3 krnl_snake.py",
+        print("Terminal must use UTF-8. Try: LANG=en_US.UTF-8 python3 krnl_snake.py",
               file=sys.stderr)
         return 1
     os.environ.setdefault("ESCDELAY", "25")
@@ -2683,9 +2683,9 @@ def main(argv=None):
 
 def _start(win):
     if not curses.has_colors():
-        raise SystemExit("Terminal tidak mendukung warna.")
+        raise SystemExit("Your terminal does not support colors.")
     _run(win)
 
 
-if __name__ == "__main__":
-    sys.exit(main())
+if __name__ == "__play__":
+    sys.exit(play())
