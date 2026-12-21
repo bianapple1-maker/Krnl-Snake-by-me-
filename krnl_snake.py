@@ -2687,5 +2687,5 @@ def _start(win):
     _run(win)
 
 
-if __name__ == "__play__":
+if __name__ == "__main__":
     sys.exit(play())
